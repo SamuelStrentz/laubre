@@ -2,6 +2,9 @@
 /** Colonnes verticales (évolution : naissances par décennie). Appui sur une colonne = sa valeur. */
 import { computed, ref } from 'vue'
 import type { Barre } from '@/domain/individu'
+import { useDisposition } from '@/composables/useDisposition'
+
+const { large } = useDisposition()
 
 const props = defineProps<{ titre: string; barres: Barre[] }>()
 const choisie = ref<number | null>(null)
@@ -17,7 +20,7 @@ const pas = computed(() => Math.max(1, Math.ceil(props.barres.length / 6)))
     <template v-else>
       <p class="info">
         <template v-if="choisie !== null">{{ barres[choisie].libelle }} : <strong>{{ barres[choisie].valeur }}</strong></template>
-        <template v-else>Touchez une colonne</template>
+        <template v-else>{{ large ? 'Cliquez sur une colonne' : 'Touchez une colonne' }}</template>
       </p>
       <div class="colonnes" :style="{ gridTemplateColumns: `repeat(${barres.length}, minmax(0, 1fr))` }">
         <button

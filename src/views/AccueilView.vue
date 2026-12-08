@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * Écran principal : trois écrans côte à côte (Générations · Arbre · Profil),
+ * Écran principal : quatre écrans côte à côte (Générations · Arbre · Profil · Stats),
  * changés depuis la zone de swipe du bas. L'arbre s'ouvre toujours sur la souche.
+ * Sur PC (grande fenêtre) : menu à gauche et arbre sur quatre générations.
  * Tant que l'arbre n'est pas prêt (pas de base, pas de souche) : initialisation.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -9,6 +10,8 @@ import { useRouter } from 'vue-router'
 import Icone from '@/components/Icone.vue'
 import BarreEcrans from '@/components/BarreEcrans.vue'
 import EcranArbre from '@/components/EcranArbre.vue'
+import EcranArbreLarge from '@/components/EcranArbreLarge.vue'
+import MenuLateral from '@/components/MenuLateral.vue'
 import EcranGenerations from '@/components/EcranGenerations.vue'
 import EcranProfil from '@/components/EcranProfil.vue'
 import EcranStats from '@/components/EcranStats.vue'
@@ -18,9 +21,11 @@ import OptionsIndividu from '@/components/OptionsIndividu.vue'
 import Initialisation from '@/components/Initialisation.vue'
 import { useArbreStore, type Ecran } from '@/stores/arbre'
 import { apresPanneau, retourHistorique } from '@/utils/panneaux'
+import { useDisposition } from '@/composables/useDisposition'
 
 const store = useArbreStore()
 const router = useRouter()
+const { large } = useDisposition()
 const logo = `${import.meta.env.BASE_URL}icons/icon.svg`
 
 const pret = computed(() => store.prete && store.aSouche)
@@ -108,6 +113,31 @@ watch(
 
 <template>
   <Initialisation v-if="!pret" />
+  <template v-else>
+  <div v-if="large" class="accueil-large">
+    <MenuLateral v-model="ecran" />
+    <main class="contenu">
+      <EcranArbreLarge
+        v-show="ecran === 'arbre'"
+        @fiche="(n) => ouvrirFiche(n, 'arbre')"
+        @ajouter="(n) => ajouter(n, 'arbre')"
+        @options="(n) => ouvrirOptions(n, 'arbre')"
+      />
+      <div v-show="ecran === 'generations'" class="colonne generations-large">
+        <EcranGenerations
+          @fiche="(n) => ouvrirFiche(n, 'generations')"
+          @ajouter="(n) => ajouter(n, 'generations')"
+          @options="(n) => ouvrirOptions(n, 'generations')"
+        />
+      </div>
+      <div v-show="ecran === 'profil'" class="colonne profil-large">
+        <EcranProfil />
+      </div>
+      <div v-if="ecran === 'stats'" class="colonne">
+        <EcranStats />
+      </div>
+    </main>
+  </div>
   <div v-else class="accueil">
     <header class="entete">
       <img :src="logo" alt="" width="30" height="30" />
@@ -146,6 +176,7 @@ watch(
     </div>
 
     <BarreEcrans v-model="ecran" />
+  </div>
 
     <FicheIndividu
       :niveau="fiche"
@@ -155,10 +186,45 @@ watch(
       @arbre="voirDansArbre"
     />
     <OptionsIndividu :niveau="options" @fermer="fermerOptions" @fiche="optionsVersFiche" @modifier="optionsVersModifier" />
-  </div>
+  </template>
 </template>
 
 <style scoped>
+/* --- PC : menu à gauche, un écran à la fois */
+.accueil-large {
+  height: 100dvh;
+  display: flex;
+  overflow: hidden;
+}
+.contenu {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+}
+.contenu > * {
+  height: 100%;
+}
+.colonne {
+  overflow: hidden;
+}
+.colonne > :deep(*) {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-top: 24px;
+}
+.profil-large > :deep(*) {
+  max-width: 760px;
+}
+/* Générations : deux familles par ligne */
+.generations-large :deep(.familles) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.generations-large > :deep(*) {
+  max-width: 1180px;
+}
+
 .accueil {
   height: 100dvh;
   display: flex;

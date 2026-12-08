@@ -29,6 +29,7 @@ export const CHEMINS = {
   synchro: 'M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5',
   crayon: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
   arbre: 'M12 3l5 6h-3l4 5h-3l4 5H5l4-5H6l4-5H7zM12 19v3',
+  generations: 'M4 5h16M7 10h10M4 15h16M7 20h10',
   partager: 'M12 3v13M7 8l5-5 5 5M5 14v6h14v-6',
   base: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
 } as const

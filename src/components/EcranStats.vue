@@ -7,6 +7,9 @@ import { api } from '@/db/client'
 import { useUiStore } from '@/stores/ui'
 import { useArbreStore } from '@/stores/arbre'
 import type { StatsDetaillees } from '@/domain/individu'
+import { useDisposition } from '@/composables/useDisposition'
+
+const { large } = useDisposition()
 
 const ui = useUiStore()
 const store = useArbreStore()
@@ -44,7 +47,7 @@ watch(() => store.belleFamille, charger)
       <h2 class="section-titre">Noms</h2>
       <GraphBarres titre="Prénoms les plus fréquents" :barres="s.prenoms" />
       <GraphBarres titre="Noms de famille" :barres="s.noms" />
-      <p class="astuce">Touchez une barre pour la mettre en avant.</p>
+      <p class="astuce">{{ large ? 'Cliquez sur une barre pour la mettre en avant.' : 'Touchez une barre pour la mettre en avant.' }}</p>
     </template>
   </section>
 </template>

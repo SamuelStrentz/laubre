@@ -37,7 +37,7 @@ async function agir(fn: () => Promise<unknown>, ok?: string) {
           <button class="principal" @click="agir(dossier.chargerVersionDossier, 'Version du dossier chargée')">
             Charger celle du dossier
           </button>
-          <button @click="agir(dossier.garderVersionTelephone, 'Version du téléphone conservée')">Garder celle-ci</button>
+          <button @click="agir(dossier.garderVersionTelephone, 'Version de Laubre conservée')">Garder celle-ci</button>
         </template>
         <button v-else class="principal" @click="agir(dossier.copier)">Réessayer</button>
       </div>

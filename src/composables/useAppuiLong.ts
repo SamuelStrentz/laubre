@@ -1,5 +1,5 @@
 /**
- * Appui long (≈ 0,5 s sans bouger) sur un élément tactile.
+ * Appui long (≈ 0,5 s sans bouger) au doigt, ou clic droit à la souris (PC).
  *   const appui = useAppuiLong()
  *   <button v-on="appui.ecouteurs(() => ouvrirMenu())" @click="appui.clicNormal() && action()">
  * Après un appui long, le « click » qui suit est ignoré.
@@ -14,6 +14,7 @@ export function useAppuiLong() {
   let minuteur: ReturnType<typeof setTimeout> | undefined
   let depart = { x: 0, y: 0 }
   let declenche = false
+  let souris = false
 
   const annuler = () => clearTimeout(minuteur)
   onBeforeUnmount(annuler)
@@ -21,7 +22,9 @@ export function useAppuiLong() {
   function ecouteurs(action: () => void) {
     return {
       pointerdown(e: PointerEvent) {
-        if (e.pointerType === 'mouse' && e.button !== 0) return
+        souris = e.pointerType === 'mouse'
+        // à la souris, le menu s'ouvre au clic droit (pas d'appui long)
+        if (souris) return
         declenche = false
         depart = { x: e.clientX, y: e.clientY }
         annuler()
@@ -37,9 +40,10 @@ export function useAppuiLong() {
       pointerup: annuler,
       pointercancel: annuler,
       pointerleave: annuler,
-      // pas de menu contextuel du navigateur sur appui long
+      // pas de menu contextuel du navigateur ; clic droit = menu d'options
       contextmenu(e: Event) {
         e.preventDefault()
+        if (souris) action()
       },
     }
   }

@@ -345,4 +345,35 @@ import { ANCIENNES_REGIONS } from '@/domain/regions'
 .btn-danger {
   margin-top: 6px;
 }
+
+/* PC : formulaire plus large, identité à gauche et événements à droite */
+@media (min-width: 1000px) {
+  .formulaire {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding-top: 24px;
+  }
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+  form > .identite {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  form > .evenement {
+    grid-column: 2;
+  }
+  form > .btn-danger {
+    grid-column: 1;
+  }
+  .valider {
+    left: 50%;
+    right: auto;
+    width: min(1040px, 100%);
+    transform: translateX(-50%);
+  }
+}
 </style>

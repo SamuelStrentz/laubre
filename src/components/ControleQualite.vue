@@ -199,4 +199,17 @@ header p {
 .controle-leave-to .panneau-controle {
   transform: translateY(40%);
 }
+
+/* PC : panneau centré */
+@media (min-width: 1000px) {
+  .voile-controle {
+    place-items: center;
+  }
+  .panneau-controle {
+    width: min(680px, 92vw);
+    max-height: 84vh;
+    padding-bottom: 20px;
+    border-radius: 24px;
+  }
+}
 </style>

@@ -417,4 +417,17 @@ h3 {
     transform: translateY(40%);
   }
 }
+
+/* PC : panneau centré */
+@media (min-width: 1000px) {
+  .voile-import {
+    place-items: center;
+  }
+  .panneau-import {
+    width: min(760px, 92vw);
+    max-height: 86vh;
+    padding-bottom: 20px;
+    border-radius: 24px;
+  }
+}
 </style>

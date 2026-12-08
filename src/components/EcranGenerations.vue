@@ -9,6 +9,9 @@ import BulleIcone from './BulleIcone.vue'
 import { useArbreStore } from '@/stores/arbre'
 import { useAppuiLong } from '@/composables/useAppuiLong'
 import { annee, nomComplet, type Individu } from '@/domain/individu'
+import { useDisposition } from '@/composables/useDisposition'
+
+const { large } = useDisposition()
 
 const emit = defineEmits<{ fiche: [niveau: string]; ajouter: [niveau: string]; options: [niveau: string] }>()
 const store = useArbreStore()
@@ -121,7 +124,7 @@ function detail(i: Individu): string {
         </div>
       </div>
     </section>
-    <p class="astuce">Touchez une vignette pour ouvrir la fiche · appui long pour les actes.</p>
+    <p class="astuce">{{ large ? 'Cliquez sur une vignette pour ouvrir la fiche · clic droit pour les actes.' : 'Touchez une vignette pour ouvrir la fiche · appui long pour les actes.' }}</p>
   </section>
 </template>
 

@@ -373,20 +373,7 @@ const role = (n: string) => (n.endsWith('0') ? 'Père' : 'Mère')
   font-size: 1.4rem;
   box-shadow: none;
 }
-.b-petite/* parent inconnu : bulle grisée */
-.bulle.inconnu {
-  background: #d7dcd9;
-  border-color: #b9c2bd;
-  color: #8a948f;
-  box-shadow: none;
-}
-.b-grande.inconnu {
-  box-shadow: 0 0 0 6px #eceeed;
-}
-.nom-grand.inconnu {
-  color: var(--discret);
-}
-.fantome {
+.b-petite.fantome {
   font-size: 1rem;
   border-width: 1px;
 }

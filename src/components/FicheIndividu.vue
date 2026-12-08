@@ -10,6 +10,9 @@ import BulleIcone from './BulleIcone.vue'
 import { useArbreStore } from '@/stores/arbre'
 import { annee, nomComplet, type Individu } from '@/domain/individu'
 import { EVENEMENTS, TITRES_EVT, type Evenement } from '@/db/schema'
+import { useDisposition } from '@/composables/useDisposition'
+
+const { large } = useDisposition()
 
 const props = defineProps<{ niveau: string | null; voirArbre?: boolean }>()
 const emit = defineEmits<{ fermer: []; modifier: [id: number]; arbre: [niveau: string] }>()
@@ -105,7 +108,7 @@ function surAppuiFiche(e: MouseEvent) {
           <button class="btn btn-principal" @click="emit('modifier', i.id)"><Icone nom="crayon" :taille="18" /> Modifier</button>
           <button v-if="voirArbre" class="btn" @click="emit('arbre', i.niveau)"><Icone nom="arbre" :taille="18" /> Dans l'arbre</button>
         </div>
-        <p class="astuce">Double-touchez ou touchez à côté pour fermer · appui long sur une bulle pour les actes</p>
+        <p class="astuce">{{ large ? 'Échap ou clic à côté pour fermer · clic droit sur une bulle pour les actes' : 'Double-touchez ou touchez à côté pour fermer · appui long sur une bulle pour les actes' }}</p>
       </article>
     </div>
   </Transition>

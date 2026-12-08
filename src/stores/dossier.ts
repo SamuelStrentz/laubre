@@ -4,11 +4,16 @@
  * ouverture des bases présentes dans le dossier.
  */
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { api } from '@/db/client'
 import { useArbreStore } from './arbre'
-import * as dossier from '@/services/dossier-local'
+import * as navigateur from '@/services/dossier-local'
+import * as pc from '@/services/dossier-pc'
 import type { EtatDossier, FichierDossier } from '@/services/dossier-local'
+import { estBureau } from '@/plateforme'
+
+/** Version PC : vrai dossier Windows ; PWA : dossier choisi dans le navigateur. */
+const dossier: typeof navigateur = estBureau ? pc : navigateur
 
 const DELAI_COPIE = 1200 // ms après la dernière modification
 const MARGE = 2000 // ms : tolérance sur les dates de fichier
@@ -22,6 +27,9 @@ export const useDossierStore = defineStore('dossier', () => {
   const erreur = ref<string | null>(null)
   /** Le dossier contient une autre version de la base ouverte. */
   const conflit = ref<'plus-recente' | 'inconnue' | null>(null)
+
+  /** Emplacement affiché : « Laubre/db » sur le téléphone, chemin complet sur PC. */
+  const emplacement = computed(() => (nom.value ? (estBureau ? `${nom.value}\\db` : `${nom.value}/db`) : ''))
 
   let minuteur: ReturnType<typeof setTimeout> | undefined
   let copieEnAttente = false
@@ -45,6 +53,21 @@ export const useDossierStore = defineStore('dossier', () => {
       } else if (etat.value === 'pret') {
         await verifierBaseCourante() // le fichier a pu être modifié ailleurs entre-temps
       }
+    })
+    if (estBureau) {
+      // retour dans la fenêtre : le fichier a pu être modifié par un autre logiciel (Python, DB Browser)
+      window.addEventListener('focus', () => {
+        if (etat.value === 'pret') verifierBaseCourante().catch(() => undefined)
+      })
+      await surveillerFermeture()
+    }
+  }
+
+  /** Version PC : à la fermeture de la fenêtre, la dernière modification est écrite avant de quitter. */
+  async function surveillerFermeture() {
+    const { getCurrentWindow } = await import('@tauri-apps/api/window')
+    await getCurrentWindow().onCloseRequested(async () => {
+      if (copieEnAttente) await copier()
     })
   }
 
@@ -125,13 +148,13 @@ export const useDossierStore = defineStore('dossier', () => {
     conflit.value = null
   }
 
-  /** Garde la version du téléphone et écrase celle du dossier. */
+  /** Garde la version de l'appli et écrase celle du dossier. */
   async function garderVersionTelephone() {
     conflit.value = null
     await copier()
   }
 
-  /** Ouvre une base du dossier (l'ajoute au téléphone si elle n'y est pas encore). */
+  /** Ouvre une base du dossier (l'ajoute à l'appli si elle n'y est pas encore). */
   async function ouvrirDepuisDossier(nomBase: string) {
     const arbre = useArbreStore()
     const interne = arbre.stockage?.bases.find((c) => c.nom === nomBase)
@@ -157,7 +180,7 @@ export const useDossierStore = defineStore('dossier', () => {
   }
 
   return {
-    etat, nom, fichiers, derniereCopie, erreur, conflit,
+    etat, nom, emplacement, fichiers, derniereCopie, erreur, conflit,
     initialiser, choisir, autoriser, lister, planifier, copier, verifierBaseCourante,
     chargerVersionDossier, garderVersionTelephone, ouvrirDepuisDossier, supprimerFichier,
   }

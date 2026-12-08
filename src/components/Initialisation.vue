@@ -4,6 +4,7 @@
  *   1. la base de données : créer un nouvel arbre ou ouvrir un .db existant ;
  *   2. son emplacement : le dossier du téléphone où l'arbre est copié (sous-dossier « db ») ;
  *   3. le premier individu : la souche (vous).
+ * Sur PC, le dossier vient en premier et n'est pas facultatif : c'est là que vit le fichier .db.
  */
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -11,6 +12,7 @@ import Icone from './Icone.vue'
 import { useArbreStore } from '@/stores/arbre'
 import { useDossierStore } from '@/stores/dossier'
 import { useUiStore } from '@/stores/ui'
+import { estBureau } from '@/plateforme'
 
 const store = useArbreStore()
 const dossier = useDossierStore()
@@ -24,6 +26,9 @@ const fichier = ref<HTMLInputElement>()
 const dossierPasse = ref(false)
 
 const baseFaite = computed(() => store.prete)
+/** Ordre des deux premières étapes : base puis dossier (téléphone), dossier puis base (PC). */
+const numBase = estBureau ? 2 : 1
+const numDossier = estBureau ? 1 : 2
 const dossierFait = computed(() => dossier.etat === 'pret' || dossier.etat === 'non-supporte' || dossierPasse.value)
 /** Bases du dossier qu'on peut ouvrir directement. */
 const basesDuDossier = computed(() => (dossier.etat === 'pret' ? dossier.fichiers : []))
@@ -59,13 +64,13 @@ function creerSouche() {
     <div class="intro">
       <img :src="logo" alt="" width="88" height="88" />
       <h1>Laubre</h1>
-      <p>Votre arbre généalogique, dans votre poche. Trois étapes pour le planter.</p>
+      <p>{{ estBureau ? 'Votre arbre généalogique, sur grand écran.' : 'Votre arbre généalogique, dans votre poche.' }} Trois étapes pour le planter.</p>
     </div>
 
     <!-- 1. Base -->
-    <section class="carte etape" :class="{ faite: baseFaite }">
+    <section class="carte etape" :class="{ faite: baseFaite }" :style="{ order: numBase }">
       <header>
-        <span class="numero">{{ baseFaite ? '✓' : '1' }}</span>
+        <span class="numero">{{ baseFaite ? '✓' : numBase }}</span>
         <h2>La base de données</h2>
       </header>
       <template v-if="baseFaite">
@@ -91,32 +96,36 @@ function creerSouche() {
     </section>
 
     <!-- 2. Emplacement -->
-    <section class="carte etape" :class="{ faite: dossier.etat === 'pret' }">
+    <section class="carte etape" :class="{ faite: dossier.etat === 'pret' }" :style="{ order: numDossier }">
       <header>
-        <span class="numero">{{ dossier.etat === 'pret' ? '✓' : '2' }}</span>
+        <span class="numero">{{ dossier.etat === 'pret' ? '✓' : numDossier }}</span>
         <h2>Son emplacement</h2>
       </header>
       <template v-if="dossier.etat === 'non-supporte'">
         <p class="aide">Ce navigateur ne permet pas de lier un dossier : l'arbre reste rangé dans l'appli. Utilise Chrome à jour sur Android pour le copier dans un dossier.</p>
       </template>
       <template v-else-if="dossier.etat === 'pret'">
-        <p class="aide">Dossier <code>{{ dossier.nom }}/db</code> : l'arbre y est copié automatiquement à chaque modification.</p>
+        <p class="aide">Dossier <code>{{ dossier.emplacement }}</code> : l'arbre y est copié automatiquement à chaque modification.</p>
       </template>
       <template v-else-if="dossier.etat === 'a-autoriser'">
         <p class="aide">Autorise de nouveau l'accès au dossier « {{ dossier.nom }} ».</p>
         <button class="btn btn-principal btn-large" @click="agir(dossier.autoriser)">Autoriser</button>
       </template>
       <template v-else>
-        <p class="aide">Choisis (ou crée) un dossier, par exemple <em>Documents/Laubre</em>. La base y sera enregistrée en <code>.db</code>, dans « db ».</p>
+        <p v-if="estBureau" class="aide">
+          Choisis (ou crée) un dossier, par exemple <em>Documents\Laubre</em>. Les arbres y sont enregistrés en <code>.db</code>, dans « db » :
+          si tu y ranges l'arbre du logiciel Python, il apparaîtra juste au-dessous pour l'ouvrir.
+        </p>
+        <p v-else class="aide">Choisis (ou crée) un dossier, par exemple <em>Documents/Laubre</em>. La base y sera enregistrée en <code>.db</code>, dans « db ».</p>
         <button class="btn btn-large" :class="baseFaite ? 'btn-principal' : ''" :disabled="occupe" @click="agir(dossier.choisir, 'Dossier lié')">
           <Icone nom="dossier" :taille="20" /> Choisir le dossier
         </button>
-        <button v-if="baseFaite && !dossierPasse" class="lien" @click="dossierPasse = true">Plus tard (depuis le Profil)</button>
+        <button v-if="baseFaite && !dossierPasse && !estBureau" class="lien" @click="dossierPasse = true">Plus tard (depuis le Profil)</button>
       </template>
     </section>
 
     <!-- 3. Souche -->
-    <section class="carte etape" :class="{ inactive: !baseFaite }">
+    <section class="carte etape" :class="{ inactive: !baseFaite }" style="order: 3">
       <header>
         <span class="numero">3</span>
         <h2>Le premier individu</h2>
@@ -140,6 +149,7 @@ function creerSouche() {
   margin: 0 auto;
 }
 .intro {
+  order: 0;
   display: grid;
   justify-items: center;
   text-align: center;

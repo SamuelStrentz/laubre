@@ -1,23 +1,30 @@
 {
   "name": "laubre",
   "private": true,
-  "version": "0.6.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "pc": "tauri dev",
+    "exe": "tauri build && node scripts/livrer-exe.mjs",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.2.5",
     "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "pinia": "^3.0.4",
     "vue": "^3.5.46",
     "vue-router": "^4.6.5"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^26.6.7",
     "@vitejs/plugin-vue": "^6.0.11",
     "typescript": "^6.0.3",

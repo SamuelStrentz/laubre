@@ -101,7 +101,9 @@ async function dossierDb(): Promise<FileSystemDirectoryHandle> {
   return racine.getDirectoryHandle(SOUS_DOSSIER, { create: true })
 }
 
-const nomFichierBase = (nomBase: string) => `${nomBase.replace(/[\\/:*?"<>|]/g, '').trim() || 'arbre'}.db`
+/** Nom de fichier (sans « .db ») d'un arbre, sans caractère interdit par Windows ou Android. */
+export const nomPropre = (nomBase: string) => nomBase.replace(/[\\/:*?"<>|]/g, '').trim() || 'arbre'
+const nomFichierBase = (nomBase: string) => `${nomPropre(nomBase)}.db`
 
 /** Les bases (.db) présentes dans <dossier>/db. */
 export async function listerFichiers(): Promise<FichierDossier[]> {

@@ -11,6 +11,7 @@ import { useUiStore } from '@/stores/ui'
 import { nomComplet } from '@/domain/individu'
 import { nomFichier, partagerOuTelecharger } from '@/utils/fichiers'
 import { analyserGedcom, decoderGedcom, exporterGedcom, type Gedcom } from '@/domain/gedcom'
+import { estBureau } from '@/plateforme'
 
 const store = useArbreStore()
 const dossier = useDossierStore()
@@ -32,19 +33,22 @@ const heureCopie = computed(() =>
   dossier.derniereCopie ? dossier.derniereCopie.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : null,
 )
 
-/** Bases présentes dans le dossier mais pas encore sur le téléphone. */
+/** Bases présentes dans le dossier mais pas encore dans l'appli. */
 const basesDuDossier = computed(() => {
   const internes = new Set(store.stockage?.bases.map((b) => b.nom) ?? [])
   return dossier.fichiers.filter((f) => !internes.has(f.nom))
 })
 const autresBases = computed(() => store.stockage?.bases.filter((b) => b.fichier !== store.stockage?.base?.fichier) ?? [])
 
+/** Sur PC, l'export passe par « Enregistrer sous » : on confirme l'enregistrement. */
+const enregistre = estBureau ? 'Fichier enregistré' : undefined
+
 async function exporter() {
   await agir(async () => {
     const blob = await store.exporter()
     const jour = new Date().toISOString().slice(0, 10)
     await partagerOuTelecharger(blob, `${nomFichier(store.nomBase)}_${jour}.db`, `Arbre ${store.nomBase}`)
-  })
+  }, enregistre)
 }
 
 async function importer(e: Event) {
@@ -69,7 +73,7 @@ async function exporterGed() {
     const texte = exporterGedcom(store.individus, version)
     const jour = new Date().toISOString().slice(0, 10)
     await partagerOuTelecharger(new Blob([texte], { type: 'text/plain' }), `${nomFichier(store.nomBase)}_${jour}.ged`, `Arbre ${store.nomBase} (GEDCOM)`)
-  })
+  }, enregistre)
 }
 
 async function lireGed(e: Event) {
@@ -89,7 +93,7 @@ interface EvenementInstallation extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 const invite = ref<EvenementInstallation | null>((window as unknown as { __invite?: EvenementInstallation }).__invite ?? null)
-const installee = ref(window.matchMedia('(display-mode: standalone)').matches)
+const installee = ref(estBureau || window.matchMedia('(display-mode: standalone)').matches)
 function surInvite(e: Event) {
   e.preventDefault()
   invite.value = e as EvenementInstallation
@@ -117,7 +121,7 @@ async function installer() {
       <img :src="logo" alt="" width="48" height="48" />
       <div>
         <strong>Arbre de {{ store.souche ? nomComplet(store.souche) : store.nomBase }}</strong>
-        <span>{{ store.nomBase }}.db{{ dossier.etat === 'pret' ? ` · dossier ${dossier.nom}/db` : '' }}</span>
+        <span>{{ store.nomBase }}.db{{ dossier.etat === 'pret' ? ` · dossier ${dossier.emplacement}` : '' }}</span>
       </div>
     </div>
 
@@ -165,7 +169,7 @@ async function installer() {
       <template v-else>
         <dl>
           <dt>Dossier</dt>
-          <dd class="chemin">{{ dossier.nom }}/db</dd>
+          <dd class="chemin">{{ dossier.emplacement }}</dd>
           <dt>État</dt>
           <dd>{{ dossier.etat === 'pret' ? 'Copie automatique active' : 'Autorisation à renouveler' }}</dd>
           <template v-if="heureCopie"><dt>Dernière copie</dt><dd>{{ heureCopie }}</dd></template>
@@ -209,7 +213,7 @@ async function installer() {
     <button v-if="!installee" class="btn btn-large installer" @click="installer">
       <Icone nom="installer" :taille="20" /> Installer l'application
     </button>
-    <p class="version">Laubre {{ version }} · SQLite {{ store.stockage?.versionSqlite }}{{ store.stockage?.persistant ? '' : ' · stockage temporaire' }}</p>
+    <p class="version">Laubre {{ version }}{{ estBureau ? ' · PC' : '' }} · SQLite {{ store.stockage?.versionSqlite }}{{ store.stockage?.persistant ? '' : ' · stockage temporaire' }}</p>
   </section>
 </template>
 

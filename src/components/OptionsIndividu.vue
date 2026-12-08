@@ -11,6 +11,9 @@ import { useArbreStore } from '@/stores/arbre'
 import { useUiStore } from '@/stores/ui'
 import { nomComplet } from '@/domain/individu'
 import { EVENEMENTS, type Evenement } from '@/db/schema'
+import { useDisposition } from '@/composables/useDisposition'
+
+const { large } = useDisposition()
 
 const props = defineProps<{ niveau: string | null }>()
 const emit = defineEmits<{ fermer: []; fiche: [niveau: string]; modifier: [id: number] }>()
@@ -68,7 +71,7 @@ async function copier(texte: string) {
             </a>
             <button v-else role="menuitem" class="option acte" @click="copier(a.source)">
               <Icone nom="acte" :taille="20" />
-              <span><strong>{{ a.libelle }}</strong><small>{{ a.source }} · toucher pour copier</small></span>
+              <span><strong>{{ a.libelle }}</strong><small>{{ a.source }} · {{ large ? 'cliquer' : 'toucher' }} pour copier</small></span>
             </button>
           </template>
           <p v-if="!actes.length" class="aucun">Aucun acte renseigné pour l'instant.</p>
@@ -184,5 +187,17 @@ header strong {
 .options-enter-from .feuille,
 .options-leave-to .feuille {
   transform: translateY(100%);
+}
+
+/* PC : menu centré plutôt qu'en bas de l'écran */
+@media (min-width: 1000px) {
+  .voile-options {
+    place-items: center;
+  }
+  .feuille {
+    width: 420px;
+    padding-bottom: 16px;
+    border-radius: 24px;
+  }
 }
 </style>

@@ -11,6 +11,9 @@ import { computed, ref } from 'vue'
 import { chercherParCp, chercherParNom, type Commune } from '@/utils/communes'
 import { dateValide, finaliserDate, masquerDate, type Saisie } from '@/domain/individu'
 import { TITRES_EVT, type Evenement } from '@/db/schema'
+import { useDisposition } from '@/composables/useDisposition'
+
+const { large } = useDisposition()
 
 const s = defineModel<Saisie>({ required: true })
 const actif = defineModel<boolean>('actif', { default: true })
@@ -105,7 +108,7 @@ function surSortieDate(e: Event) {
         <span class="pastille"></span>
       </button>
     </legend>
-    <p v-if="!actif" class="non-renseigne">Non renseigné · touchez la pastille pour le remplir</p>
+    <p v-if="!actif" class="non-renseigne">Non renseigné · {{ large ? 'cliquez sur' : 'touchez' }} la pastille pour le remplir</p>
     <div v-show="actif" class="corps">
     <label class="champ" :class="{ invalide: dateInvalide }">
       <span>Date</span>
